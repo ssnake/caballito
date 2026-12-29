@@ -1,0 +1,9 @@
+config.env
+/results/
+*.log
+*.bak
+__pycache__/
+# Never commit game files, NVIDIA files or video of the game.
+*.exe
+*.dll
+*.mp4
