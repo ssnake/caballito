@@ -7,6 +7,12 @@ here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # Values that are already in the environment win over config.env, so a test can change one of them.
 before="$(export -p)"; set -a; . "$here/config.env"; set +a; eval "$before"
 
+# DLSS_MODEL is the easy name for Tequila's own switch. Without it the preset decides.
+if [ -n "${DLSS_MODEL:-}" ]; then
+  case "$DLSS_MODEL" in E|K|L|M) ;; *) echo "DLSS_MODEL must be E, K, L or M, not '$DLSS_MODEL'." >&2; exit 1 ;; esac
+  export LARP_DLSS_PRESET="${LARP_DLSS_PRESET:-$DLSS_MODEL}"
+fi
+
 : "${TEQUILA_DIR:?set it in config.env}" "${GAME_EXE:?set it in config.env}" "${PROTON_DIR:?set it in config.env}" "${STEAM_DIR:?set it in config.env}"
 DATA_DIR="${DATA_DIR:-$TEQUILA_DIR/data}"; CACHE_DIR="${CACHE_DIR:-$TEQUILA_DIR/cache}"; PREFIX_DIR="${PREFIX_DIR:-$TEQUILA_DIR/prefix}"
 LOG_FILE="${LOG_FILE:-$TEQUILA_DIR/logs/play.log}"; PRESET="${PRESET:-steady-30}"
@@ -16,7 +22,7 @@ for f in "$TEQUILA_DIR/tequila.exe" "$GAME_EXE" "$PROTON_DIR/proton" "$TEQUILA_D
 done
 for d in "$STEAM_DIR" "${DLSS_DIR:-$TEQUILA_DIR/runtimes/dlss}"; do [ -d "$d" ] || { echo "Missing folder: $d" >&2; exit 1; }; done
 if pgrep -f '[t]equila\.exe run' >/dev/null; then echo "Tequila is already running." >&2; exit 1; fi
-[ "${1:-}" = --check ] && { echo "All files found. Preset: $PRESET"; exit 0; }
+[ "${1:-}" = --check ] && { echo "All files found. Preset: $PRESET. DLSS model: ${LARP_DLSS_PRESET:-from the preset}"; exit 0; }
 
 wpath() { printf 'Z:%s' "${1//\//\\}"; }
 before="$(export -p)"; set -a; . "$here/presets/$PRESET.env"; set +a; eval "$before"
@@ -42,12 +48,13 @@ export __GL_SHADER_DISK_CACHE_PATH="$gl_cache" __GL_SHADER_DISK_CACHE_SIZE=42949
 export WINEDLLOVERRIDES="d3dcompiler_47=n,b"
 
 # Tequila makes settings.ini during the first start, so the game settings go in at the next one.
-# This happens once per preset, so later changes in the game's F10 menu stay.
+# This happens once for each version of a preset, so later changes in the game's F10 menu stay.
+version="$PRESET $(cksum < "$here/presets/$PRESET.ini" 2>/dev/null || true)"
 for ini in "$DATA_DIR"/*/settings.ini; do
   mark="$(dirname "$ini")/caballito-preset"
   if [ "${APPLY_SETTINGS:-1}" != 1 ] || [ ! -f "$ini" ] || [ ! -f "$here/presets/$PRESET.ini" ]; then continue; fi
-  if [ "$(cat "$mark" 2>/dev/null || true)" = "$PRESET" ]; then continue; fi
-  if python3 "$here/scripts/apply-preset.py" "$PRESET" "$ini" | tail -1; then echo "$PRESET" > "$mark"; else echo "The game settings were not changed." >&2; fi
+  if [ "$(cat "$mark" 2>/dev/null || true)" = "$version" ]; then continue; fi
+  if python3 "$here/scripts/apply-preset.py" "$PRESET" "$ini" | tail -1; then echo "$version" > "$mark"; else echo "The game settings were not changed." >&2; fi
 done
 
 # The gauges show fps, processor, card and memory use on the screen. The game also starts without them.

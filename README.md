@@ -72,7 +72,7 @@ On a completely new install, the first visit to the story can look wrong for a w
 
 To use the files, put `d3d12.dll` and `d3d12core.dll` into `vkd3d/dll/` before the first start. You can [download or build them](vkd3d/README.md). They are a changed version of vkd3d-proton, the part of Proton that translates DirectX 12. `start.sh` finds them by itself and puts them into its own copy of Proton.
 
-**Game settings:** Tequila makes its `settings.ini` during the first start. The next `./start.sh` puts the preset's game settings into it, once, and keeps a copy of the old file next to it. Later changes in the game's F10 menu stay. To keep your own settings from the beginning, set `APPLY_SETTINGS=0` in `config.env`.
+**Game settings:** Tequila makes its `settings.ini` during the first start. The next `./start.sh` puts the preset's game settings into it and keeps a copy of the old file next to it. This happens once for each version of a preset, so your later changes in the game's F10 menu stay until an update changes the preset. To keep your own settings from the beginning, set `APPLY_SETTINGS=0` in `config.env`.
 
 ## Gauges on the screen
 
@@ -87,9 +87,14 @@ To use the files, put `d3d12.dll` and `d3d12core.dll` into `vkd3d/dll/` before t
 Change one value for one start, without editing a file:
 
 ```bash
-LARP_UPSCALER_SCALE=0.5 ./start.sh    # sharper picture, about 2 fps slower
+LARP_UPSCALER_SCALE=0.45 ./start.sh   # needs less card memory, slightly softer picture
+DLSS_MODEL=M ./start.sh               # calmer picture, about 3 fps slower
 LARP_FRAME_RATE=60 ./start.sh         # no 30 fps limit
 ```
+
+`DLSS_MODEL` in `config.env` sets the DLSS model (the AI that enlarges the picture) for every start.
+
+Close programs that use the card, such as browsers and chat apps, before you play. In one scene the game and the desktop together filled the 8 GB, and the speed fell to about 20 fps with a 58% size.
 
 To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini` to new names and set `PRESET` in `config.env`. The [benchmark](benchmark/README.md) measures the same 30 seconds each time.
 

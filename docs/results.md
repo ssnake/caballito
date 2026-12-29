@@ -18,9 +18,26 @@ All rows after the first use DLSS model E. The first two rows have the 30 fps li
 | The same at 40% size | 60 | 35.9 and 36.0 | 29.2 and 28.9 | 6434 MiB |
 | The same at 40%, **copy queue** | 60 | 38.6 and 38.5 | **31.7 and 31.3** | 6420 MiB |
 | 50% size, copy queue | 60 | 36.7 | 29.7 | 6517 MiB |
-| **45% size, copy queue: the steady-30 preset** | 30 | **29.9 to 30.0 in 3 runs** | **29.8, 30.0 and 29.9** | 6463 MiB |
+| 45% size, copy queue: the steady-30 preset up to v0.3.1 | 30 | **29.9 to 30.0 in 3 runs** | **29.8, 30.0 and 29.9** | 6463 MiB |
+| **50% size, default shadows and light: the steady-30 preset since v0.3.2** | 30 | **30.0 and 29.9** | **29.7 and 29.7** | 6622 and 6648 MiB |
 
 Several numbers mean several runs. The other rows are single runs, so differences under about 1 fps mean little.
+
+## Shadows in sunlight
+
+Up to v0.3.1 the preset had low shadow and light settings. They were tested only in the dark intro, and in sunlight the shadows flickered with grainy patches. These tests use the first boat mission, with the 30 fps limit and DLSS model E.
+
+"Flicker" is the share of spots on the boat with sudden brightness jumps. It is a rough number, because the boat's own movement counts too: the same settings gave 0.3% and 1.7% in two runs.
+
+| Test | Flicker | Slowest 5 seconds, both scenes | Highest card memory with the desktop |
+|---|---|---|---|
+| Low shadows and light, 45% size | 3.7% | not measured | not measured |
+| 58% size, default shadows and light | 1.2% | 16 to 21 fps in 3 of 3 runs, card memory full | 7780 MiB |
+| 58% size, only sun shadow settings at default | 0.5% | 28 | 7779 MiB |
+| **50% size, default shadows and light: the steady-30 preset** | **0.3% and 1.7%** | **28 and 29** | 7780 and 7644 MiB |
+| 45% size, default shadows and light | 0.3% | 29 | 7566 MiB |
+
+The desktop alone used about 1.2 GB of the card in most of these runs. Fast driving through the city is not tested.
 
 ## Start
 
