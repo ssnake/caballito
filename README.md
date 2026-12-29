@@ -8,8 +8,8 @@ A *caballito* ("little horse") is the small, narrow glass that tequila is drunk 
 
 | 30 seconds of the intro, 1920x1080 window | Before | With caballito |
 |---|---|---|
-| Average fps | 26.0 | **30.0** (limited to 30) |
-| Slowest 5 seconds | 21.7 fps | **29.9 to 30.0 fps** (3 runs) |
+| Average fps | 25.9 | **30.0** (limited to 30) |
+| Slowest 5 seconds | 21.9 fps | **29.8 to 30.0 fps** (3 runs) |
 | Highest card memory use | 7.4 GB | **6.4 GB** |
 | Normal start | 10 to 13 minutes | **15 to 17 seconds** |
 | First start (empty shader cache) | not measured | 9 to 28 minutes |

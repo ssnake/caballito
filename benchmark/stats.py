@@ -12,8 +12,9 @@ for line in open(folder / "frames.log", errors="replace"):
         continue
     if not start <= datetime.fromisoformat(line[:23]) <= end:
         continue
-    if m := re.search(r"host: ([\d.]+) fps", line):
-        fps.append(float(m[1]))
+    # The game's own "fps" text hides short drops, so this counts the frames in each stretch.
+    if m := re.search(r"times between presents over (\d+) frames.*total interval (\d+) us", line):
+        fps.append(int(m[1]) * 1e6 / int(m[2]))
     if m := re.search(r"99th [\d.]+, longest ([\d.]+)", line):
         longest.append(float(m[1]))
     slow_frames += "hitch: frame interval" in line

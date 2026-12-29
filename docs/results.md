@@ -8,17 +8,17 @@ All rows after the first use DLSS model E. The first two rows have the 30 fps li
 
 | Test | Limit | Average fps | Slowest fps | Card memory |
 |---|---|---|---|---|
-| Starting point: DLSS default model, 58% size | 30 | 26.0 | 21.7 | 7403 MiB |
-| 50% size | 60 | 31.6 | 23.9 | 7370 MiB |
-| 50% size, lower light and reflections | 60 | 30.3 | 24.3 | 7297 MiB |
-| The same, also fewer people, cars and distant objects | 60 | 33.5 | 24.9 | 7291 MiB |
-| 50% size, ray tracing off | 60 | 32.5 | 26.5 | 6893 MiB |
-| 50% size, ray tracing off, all of these settings | 60 | 35.6 | 27.2 | 6602 MiB |
-| The same, 20 more settings on low | 60 | 36.7 | 27.4 | 6550 MiB |
-| The same at 40% size | 60 | 37.4 and 38.5 | 29.0 and 29.0 | 6434 MiB |
-| The same at 40%, **copy queue** | 60 | 39.6 and 39.3 | **31.9 and 31.6** | 6420 MiB |
-| 50% size, copy queue | 60 | 38.3 | 29.8 | 6517 MiB |
-| **45% size, copy queue: the steady-30 preset** | 30 | **30.0 in 3 runs** | **30.0, 30.0 and 29.9** | 6463 MiB |
+| Starting point: DLSS default model, 58% size | 30 | 25.9 | 21.9 | 7403 MiB |
+| 50% size | 60 | 30.2 | 23.9 | 7370 MiB |
+| 50% size, lower light and reflections | 60 | 30.0 | 24.9 | 7297 MiB |
+| The same, also fewer people, cars and distant objects | 60 | 30.2 | 24.9 | 7291 MiB |
+| 50% size, ray tracing off | 60 | 30.7 | 24.5 | 6893 MiB |
+| 50% size, ray tracing off, all of these settings | 60 | 34.0 | 27.1 | 6602 MiB |
+| The same, 20 more settings on low | 60 | 34.6 | 27.0 | 6550 MiB |
+| The same at 40% size | 60 | 35.9 and 36.0 | 29.2 and 28.9 | 6434 MiB |
+| The same at 40%, **copy queue** | 60 | 38.6 and 38.5 | **31.7 and 31.3** | 6420 MiB |
+| 50% size, copy queue | 60 | 36.7 | 29.7 | 6517 MiB |
+| **45% size, copy queue: the steady-30 preset** | 30 | **29.9 to 30.0 in 3 runs** | **29.8, 30.0 and 29.9** | 6463 MiB |
 
 Several numbers mean several runs. The other rows are single runs, so differences under about 1 fps mean little.
 
@@ -34,7 +34,7 @@ Several numbers mean several runs. The other rows are single runs, so difference
 | Later starts before the fix | often 10 to 13 minutes |
 | Later starts with `even-cache.sh`, normal Proton | 16, 15, 15 and 16 seconds |
 
-With the changed vkd3d-proton files, the steady-30 preset gives the same speed: 30.0 fps on average, and 29.8 and 30.0 fps in the slowest 5 seconds of two runs.
+With the changed vkd3d-proton files, the steady-30 preset gives the same speed: 30.0 fps on average, and 29.9 and 30.0 fps in the slowest 5 seconds of two runs.
 
 ## What did not help
 
@@ -44,4 +44,8 @@ With the changed vkd3d-proton files, the steady-30 preset gives the same speed: 
 
 ## Lesson about measuring
 
-Other programs on the PC changed the starting point from 26.0 to 22.3 fps. Our first comparison looked good for that reason only. The benchmark now waits for a quiet PC and prints the load of other programs.
+Other programs on the PC changed the starting point from 25.9 to 22.7 fps. Our first comparison looked good for that reason only. The benchmark now waits for a quiet PC and prints the load of other programs.
+
+The fps number in Tequila's own log hides short drops. The first version of this page used it, and its averages were up to 3.3 fps too high for the tests with a 60 fps limit. All numbers here now come from counted frames.
+
+With the gauges on, the intro also ran at 30 fps, with a few short dips. When other programs used the processor, it fell to 11 to 17 fps.
