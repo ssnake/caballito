@@ -13,7 +13,7 @@ LARP_UPSCALER_SCALE=0.5 benchmark/run.sh size-50  # change one value at a time
 RECORD=0 benchmark/run.sh without-video
 ```
 
-Run it once so that Tequila makes `settings.ini` in the new folder, apply the preset to it, then measure. If a story save appears there, remove it before the next run.
+Make this folder as a copy of Tequila's `data` folder, after you have started the game once and applied the preset. In the copy, and only there, delete the folders in `saves` with names that start with `SARC`. Do the same if a story save appears there later.
 
 - The test waits up to 15 minutes until other programs use less than 12% of the processor.
 - Look at "Slowest 5 seconds". The average hides the heavy scenes.

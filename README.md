@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="160" alt="caballito logo: a narrow tequila glass with a small graphics card on its rim">
+
 # caballito
 
 **Steady 30 fps in GTA VI on an old 8 GB NVIDIA card, on Linux, with [Tequila](https://github.com/recompdev/tequila).**
@@ -7,9 +9,10 @@ A *caballito* ("little horse") is the small, narrow glass that tequila is drunk 
 | 30 seconds of the intro, 1920x1080 window | Before | With caballito |
 |---|---|---|
 | Average fps | 26.0 | **30.0** (limited to 30) |
-| Slowest 5 seconds | 21.7 fps | **30.0 fps** |
+| Slowest 5 seconds | 21.7 fps | **29.9 to 30.0 fps** (3 runs) |
 | Highest card memory use | 7.4 GB | **6.4 GB** |
-| Start, after the first one | 10 to 13 minutes | **about 16 seconds** |
+| Normal start | 10 to 13 minutes | **15 to 17 seconds** |
+| Cold start (empty shader cache) | not measured | 9 min 10 s, then 7 min 53 s for the second start |
 
 "Before" is the same PC with DLSS at 58% and a few settings already on low. All numbers: [docs/results.md](docs/results.md).
 
@@ -42,7 +45,17 @@ cp config.example.env config.env      # then edit the paths
 ./start.sh                            # the first start prepares the shaders
 ```
 
-**The first start is slow.** It prepares about 100,000 shader programs, which took 9 to 28 minutes here. Let it finish. When you reach the main menu, close the game and add the game settings:
+**The first two starts are slow.** The game prepares about 100,000 shader programs, and it does this twice ([why](docs/slow-start.md)). Let both finish.
+
+| Start | Time until the menu, from a fresh clone |
+|---|---|
+| 1, cold start | 9 min 10 s |
+| 2 | 7 min 53 s |
+| 3 and later | 15 to 17 s |
+
+On the test PC, Tequila had already converted the game's shaders in earlier runs. With a completely new Tequila folder the first start takes longer. Other first starts here took up to 28 minutes.
+
+When you reach the main menu for the first time, close the game and add the game settings:
 
 ```bash
 python3 scripts/apply-preset.py steady-30 "/path/to/Tequila/data/<number>/settings.ini"

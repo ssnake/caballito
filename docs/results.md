@@ -18,15 +18,17 @@ All rows after the first use DLSS model E. The first two rows have the 30 fps li
 | The same at 40% size | 60 | 37.4 and 38.5 | 29.0 and 29.0 | 6434 MiB |
 | The same at 40%, **copy queue** | 60 | 39.6 and 39.3 | **31.9 and 31.6** | 6420 MiB |
 | 50% size, copy queue | 60 | 38.3 | 29.8 | 6517 MiB |
-| **45% size, copy queue: the steady-30 preset** | 30 | **30.0 and 30.0** | **30.0 and 30.0** | 6463 MiB |
+| **45% size, copy queue: the steady-30 preset** | 30 | **30.0 in 3 runs** | **30.0, 30.0 and 29.9** | 6463 MiB |
 
-Two numbers mean two runs. The other rows are single runs, so differences under about 1 fps mean little.
+Several numbers mean several runs. The other rows are single runs, so differences under about 1 fps mean little.
 
 ## Start
 
 | Test | Time until the menu |
 |---|---|
-| First start, empty driver cache | 9 to 28 minutes |
+| First start, empty driver cache | 9 to 28 minutes (fresh clone: 550 s) |
+| Second start from a fresh clone | 473 s |
+| Third and fourth start from a fresh clone | 17 and 15 s |
 | Later starts before the fix | often 10 to 13 minutes |
 | Later starts with `even-cache.sh`, normal Proton | 16, 15, 15 and 16 seconds |
 

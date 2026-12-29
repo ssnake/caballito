@@ -8,7 +8,8 @@ The kernel log (`journalctl -k`) shows `NVRM: Xid ... 109`. On the RTX 2070 this
 
 ## The start is still slow
 
-- The first start is always slow, and so is the first one after a new driver, Proton or Tequila version.
+- The first two starts are always slow. Expect the same after a new driver, Proton or Tequila version.
+- Do not close the game while it prepares shaders.
 - Close other copies of the game. The cache files can be copied only while the game is closed.
 - Check that `CACHE_DIR/gl` has `.toc` files of the same size after a start.
 
