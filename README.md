@@ -99,6 +99,7 @@ To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini
 |---|---|
 | `start.sh` | Starts the game with a preset |
 | `presets/` | `.env` files hold Tequila's switches, `.ini` files hold game settings |
+| `scripts/keep-awake.sh` | Keeps the screen on while you play with a controller |
 | `scripts/even-cache.sh` | The fix for the slow start |
 | `scripts/apply-preset.py` | Puts a preset into Tequila's `settings.ini`. `start.sh` does this for you |
 | `vkd3d/` | Optional: the patch, build script and folder for the two DLL files |

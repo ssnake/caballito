@@ -63,4 +63,6 @@ fi
 "$here/scripts/even-cache.sh" "$gl_cache"
 echo "Starting with preset $PRESET and $proton. Log: $LOG_FILE"
 cd "$TEQUILA_DIR"
+# A controller does not count as activity, so without this the screen goes off while you play.
+if [ "${KEEP_SCREEN_ON:-1}" = 1 ]; then setsid "$here/scripts/keep-awake.sh" </dev/null >/dev/null & fi
 exec "$proton/proton" run "$TEQUILA_DIR/tequila.exe" run "$(wpath "$GAME_EXE")" --execute --console series-s "$@" >"$LOG_FILE" 2>&1

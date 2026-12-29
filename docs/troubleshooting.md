@@ -29,3 +29,7 @@ Some shaders are still missing at that moment. Restart the game. If the picture 
 ## Still under 30 fps
 
 Try `LARP_UPSCALER_SCALE=0.4 ./start.sh`, close browsers, and set a smaller `LARP_RESOLUTION`.
+
+## The screen goes off while you play with a controller
+
+Desktops count only the keyboard and mouse as activity. `start.sh` asks the desktop to keep the screen on until the game closes. If it still goes off, look for "Could not keep the screen on" in the terminal, and check that `KEEP_SCREEN_ON` is not 0. Tested only on GNOME.
