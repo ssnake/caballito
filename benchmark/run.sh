@@ -15,6 +15,8 @@ finish() { [ -z "${smi:-}" ] || kill "$smi" 2>/dev/null || true; [ -z "${game:-}
 
 python3 -I "$here/other-load.py" wait 12 900 || echo "Other programs are busy, so this result may be too low."
 echo '# keys' > "$out/keys.txt"
+# Gauges are off, so they cannot change the result.
+export GAUGES="${BENCH_GAUGES:-0}"
 export LARP_INPUT_SCRIPT="$(wpath "$out/keys.txt")" LARP_LOG=info NO_COLOR=1 LARP_LOG_FILE="$(wpath "$out/frames.log")" LOG_FILE="$out/proton.log"
 "$repo/start.sh" --check
 began=$(date +%s); trap finish EXIT; setsid "$repo/start.sh" </dev/null & game=$!

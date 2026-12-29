@@ -50,6 +50,16 @@ for ini in "$DATA_DIR"/*/settings.ini; do
   if python3 "$here/scripts/apply-preset.py" "$PRESET" "$ini" | tail -1; then echo "$PRESET" > "$mark"; else echo "The game settings were not changed." >&2; fi
 done
 
+# The gauges show fps, processor, card and memory use on the screen. The game also starts without them.
+if [ "${GAUGES:-1}" = 1 ]; then
+  if layer="$("$here/scripts/find-gauges.sh" "${MANGOHUD_DIR:-}" "$CACHE_DIR/gauges")"; then
+    export MANGOHUD=1 MANGOHUD_CONFIGFILE="${MANGOHUD_CONFIGFILE:-$here/gauges.conf}"
+    if [ -n "$layer" ]; then export VK_ADD_IMPLICIT_LAYER_PATH="$layer${VK_ADD_IMPLICIT_LAYER_PATH:+:$VK_ADD_IMPLICIT_LAYER_PATH}"; fi
+  else echo "No gauges: install MangoHud to see them, or set GAUGES=0 to hide this message." >&2; fi
+else
+  unset MANGOHUD; export DISABLE_MANGOHUD=1
+fi
+
 "$here/scripts/even-cache.sh" "$gl_cache"
 echo "Starting with preset $PRESET and $proton. Log: $LOG_FILE"
 cd "$TEQUILA_DIR"

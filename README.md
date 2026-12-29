@@ -74,6 +74,14 @@ To use the files, put `d3d12.dll` and `d3d12core.dll` into `vkd3d/dll/` before t
 
 **Game settings:** Tequila makes its `settings.ini` during the first start. The next `./start.sh` puts the preset's game settings into it, once, and keeps a copy of the old file next to it. Later changes in the game's F10 menu stay. To keep your own settings from the beginning, set `APPLY_SETTINGS=0` in `config.env`.
 
+## Gauges on the screen
+
+`start.sh` shows fps, processor, card, VRAM and RAM use in the corner of the game. This needs [MangoHud](https://github.com/flightlessmango/MangoHud), for example `sudo apt install mangohud`. Without it the game starts normally, only without gauges.
+
+- Hide or show them in the game: right Shift + F12.
+- Switch them off: `GAUGES=0` in `config.env`.
+- Change what they show: `gauges.conf`.
+
 ## Tune it for your card
 
 Change one value for one start, without editing a file:
@@ -94,6 +102,7 @@ To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini
 | `scripts/even-cache.sh` | The fix for the slow start |
 | `scripts/apply-preset.py` | Puts a preset into Tequila's `settings.ini`. `start.sh` does this for you |
 | `vkd3d/` | Optional: the patch, build script and folder for the two DLL files |
+| `gauges.conf` | What the gauges on the screen show |
 | `benchmark/` | Repeatable speed test |
 | `docs/` | [Results](docs/results.md), [slow start](docs/slow-start.md), [problems and solutions](docs/troubleshooting.md) |
 
