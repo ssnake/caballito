@@ -1,6 +1,8 @@
 config.env
 /vkd3d/dll/
 /vkd3d/build/
+/vkd3d/*.zip
+/vkd3d/*.sha256
 /results/
 *.log
 *.bak
