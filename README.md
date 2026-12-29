@@ -20,6 +20,16 @@ A *caballito* ("little horse") is the small, narrow glass that tequila is drunk 
 > **Tested on one PC only:** RTX 2070 8 GB, Ryzen 7 5700X, 60 GB RAM, Ubuntu, NVIDIA driver 595.112.07, Proton Experimental, Tequila 0.8.1.
 > It may help on other 8 GB cards, such as the RTX 2060 Super, 2080, 3050, 3060 Ti, 3070 or 4060, but nobody has checked that yet. Only the intro was measured. Busy places in the open world can be slower.
 
+## Quick start
+
+You need Linux, Steam with Proton Experimental, and [Tequila](https://github.com/recompdev/tequila) with your own Xbox Series X|S game files ([full list](#what-you-need)).
+
+1. **Download** `caballito.zip` from the [latest release](https://github.com/ssnake/caballito/releases/latest). The DLL files are inside.
+2. **Unpack** it anywhere.
+3. **Set your folders:** copy `config.example.env` to `config.env` and change the paths in it.
+4. **Run** `./start.sh` in a terminal. The first start takes 10 to 30 minutes, once. Wait for the main menu, then close the game.
+5. **Run `./start.sh` again and enjoy.** This start adds the 30 fps game settings and takes about 15 seconds.
+
 ## What it does
 
 1. **Fixes the slow start.** Proton's helper programs can take the full shader cache file of the NVIDIA driver, and the game then gets an almost empty one. A small script prevents this. Two optional files also make the second start fast ([how it works](docs/slow-start.md)).
@@ -36,15 +46,19 @@ It changes no game files, no Tequila program files, and not your Steam version o
 - NVIDIA's DLSS files in `runtimes/dlss` inside the Tequila folder.
 - Steam with Proton Experimental, a current NVIDIA driver, and about 30 GB of free disk space for caches.
 
-## Set up
+## Set up with git
 
 ```bash
 git clone https://github.com/ssnake/caballito.git
 cd caballito
 cp config.example.env config.env      # then edit the paths
 ./start.sh --check                    # checks the files, starts nothing
-./start.sh                            # the first start prepares the shaders
+./start.sh
 ```
+
+The two DLL files are not in the git repository. [Download or build them](vkd3d/README.md) to make the second start fast.
+
+## The first starts
 
 **The first start is slow, because the game prepares about 100,000 shader programs.** Let it finish. The second start is slow too, unless you add two optional files:
 
@@ -58,14 +72,7 @@ On a completely new install, the first visit to the story can look wrong for a w
 
 To use the files, put `d3d12.dll` and `d3d12core.dll` into `vkd3d/dll/` before the first start. You can [download or build them](vkd3d/README.md). They are a changed version of vkd3d-proton, the part of Proton that translates DirectX 12. `start.sh` finds them by itself and puts them into its own copy of Proton.
 
-When you reach the main menu for the first time, close the game and add the game settings:
-
-```bash
-python3 scripts/apply-preset.py steady-30 "/path/to/Tequila/data/<number>/settings.ini"
-./start.sh
-```
-
-The script keeps a copy of your old `settings.ini` next to it. To go back, copy it over the new one.
+**Game settings:** Tequila makes its `settings.ini` during the first start. The next `./start.sh` puts the preset's game settings into it, once, and keeps a copy of the old file next to it. Later changes in the game's F10 menu stay. To keep your own settings from the beginning, set `APPLY_SETTINGS=0` in `config.env`.
 
 ## Tune it for your card
 
@@ -85,7 +92,7 @@ To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini
 | `start.sh` | Starts the game with a preset |
 | `presets/` | `.env` files hold Tequila's switches, `.ini` files hold game settings |
 | `scripts/even-cache.sh` | The fix for the slow start |
-| `scripts/apply-preset.py` | Puts a preset into Tequila's `settings.ini` |
+| `scripts/apply-preset.py` | Puts a preset into Tequila's `settings.ini`. `start.sh` does this for you |
 | `vkd3d/` | Optional: the patch, build script and folder for the two DLL files |
 | `benchmark/` | Repeatable speed test |
 | `docs/` | [Results](docs/results.md), [slow start](docs/slow-start.md), [problems and solutions](docs/troubleshooting.md) |

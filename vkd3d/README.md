@@ -11,7 +11,7 @@ After you add or remove the files, the next start is slow once, because each ver
 
 ## Download them
 
-Get `caballito-vkd3d.zip` from the [releases](https://github.com/ssnake/caballito/releases), check it, and unpack the two files into `vkd3d/dll/`:
+`caballito.zip` from the releases already has both files. If you use git, get `caballito-vkd3d.zip` from the [releases](https://github.com/ssnake/caballito/releases), check it, and unpack the two files into `vkd3d/dll/`:
 
 ```bash
 cd vkd3d
@@ -49,4 +49,4 @@ ninja -C out
 
 ## Licence
 
-vkd3d-proton uses the LGPL 2.1 or later. The table of samplers in the patch comes from Tequila, which uses the GPL 3. So the patch and the built files are shared under the [GPL 3](https://www.gnu.org/licenses/gpl-3.0.html), not under the MIT licence of the rest of this repository.
+vkd3d-proton uses the LGPL 2.1 or later. The table of samplers in the patch comes from Tequila, which uses the GPL 3. So the patch and the built files are shared under the [GPL 3](LICENSE-GPL-3.txt), not under the MIT licence of the rest of this repository.

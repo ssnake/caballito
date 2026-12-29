@@ -17,6 +17,7 @@ Scripts, presets and measurements for running GTA VI with Tequila on NVIDIA card
 - `start.sh` reads `config.env`, then `presets/$PRESET.env`. The environment wins over both.
 - `presets/<name>.env` holds `LARP_*` switches, `presets/<name>.ini` holds game settings.
 - `vkd3d/` holds the patch and build script for two optional DLL files. With files in `vkd3d/dll/`, `scripts/pick-proton.sh` makes a changed copy of Proton. Everything must also work without them.
+- `scripts/make-release.sh` makes `caballito.zip` for a GitHub release, with the DLL files inside.
 - `benchmark/run.sh` measures the intro. Results go to `results/` and are summed up in `docs/results.md`.
 
 ## Check a change

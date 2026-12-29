@@ -41,6 +41,15 @@ export __GL_SHADER_DISK_CACHE_PATH="$gl_cache" __GL_SHADER_DISK_CACHE_SIZE=42949
 # Wine's own shader compiler rejects some of the game's shaders, so this asks for Microsoft's.
 export WINEDLLOVERRIDES="d3dcompiler_47=n,b"
 
+# Tequila makes settings.ini during the first start, so the game settings go in at the next one.
+# This happens once per preset, so later changes in the game's F10 menu stay.
+for ini in "$DATA_DIR"/*/settings.ini; do
+  mark="$(dirname "$ini")/caballito-preset"
+  if [ "${APPLY_SETTINGS:-1}" != 1 ] || [ ! -f "$ini" ] || [ ! -f "$here/presets/$PRESET.ini" ]; then continue; fi
+  if [ "$(cat "$mark" 2>/dev/null || true)" = "$PRESET" ]; then continue; fi
+  if python3 "$here/scripts/apply-preset.py" "$PRESET" "$ini" | tail -1; then echo "$PRESET" > "$mark"; else echo "The game settings were not changed." >&2; fi
+done
+
 "$here/scripts/even-cache.sh" "$gl_cache"
 echo "Starting with preset $PRESET and $proton. Log: $LOG_FILE"
 cd "$TEQUILA_DIR"
