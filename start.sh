@@ -20,7 +20,10 @@ if pgrep -f '[t]equila\.exe run' >/dev/null; then echo "Tequila is already runni
 
 wpath() { printf 'Z:%s' "${1//\//\\}"; }
 before="$(export -p)"; set -a; . "$here/presets/$PRESET.env"; set +a; eval "$before"
-mkdir -p "$DATA_DIR" "$CACHE_DIR/vkd3d" "$CACHE_DIR/gl" "$PREFIX_DIR" "$(dirname "$LOG_FILE")"
+proton="$("$here/scripts/pick-proton.sh" "$PROTON_DIR" "${PROTON_COPY_DIR:-$TEQUILA_DIR/proton-caballito}")"
+# Shaders saved with the normal vkd3d-proton do not match the changed one, so each has its own cache.
+if [ "$proton" = "$PROTON_DIR" ]; then gl_cache="$CACHE_DIR/gl"; else gl_cache="$CACHE_DIR/gl-ordered"; fi
+mkdir -p "$DATA_DIR" "$CACHE_DIR/vkd3d" "$gl_cache" "$PREFIX_DIR" "$(dirname "$LOG_FILE")"
 
 export STEAM_COMPAT_DATA_PATH="$PREFIX_DIR" STEAM_COMPAT_CLIENT_INSTALL_PATH="$STEAM_DIR"
 export LARP_DATA_DIR="$(wpath "$DATA_DIR")" LARP_CACHE_DIR="$(wpath "$CACHE_DIR")"
@@ -34,11 +37,11 @@ export VKD3D_CONFIG="${VKD3D_CONFIG:-pipeline_library_app_cache}" VKD3D_SHADER_C
 export VKD3D_DISABLE_EXTENSIONS="${VKD3D_DISABLE_EXTENSIONS:-VK_NV_raw_access_chains}"
 # The driver's own cache is too small for this game. Just under 4 GB is the largest size that works.
 export __GL_SHADER_DISK_CACHE=1 __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
-export __GL_SHADER_DISK_CACHE_PATH="$CACHE_DIR/gl" __GL_SHADER_DISK_CACHE_SIZE=4294967295
+export __GL_SHADER_DISK_CACHE_PATH="$gl_cache" __GL_SHADER_DISK_CACHE_SIZE=4294967295
 # Wine's own shader compiler rejects some of the game's shaders, so this asks for Microsoft's.
 export WINEDLLOVERRIDES="d3dcompiler_47=n,b"
 
-"$here/scripts/even-cache.sh" "$CACHE_DIR/gl"
-echo "Starting with preset $PRESET. Log: $LOG_FILE"
+"$here/scripts/even-cache.sh" "$gl_cache"
+echo "Starting with preset $PRESET and $proton. Log: $LOG_FILE"
 cd "$TEQUILA_DIR"
-exec "$PROTON_DIR/proton" run "$TEQUILA_DIR/tequila.exe" run "$(wpath "$GAME_EXE")" --execute --console series-s "$@" >"$LOG_FILE" 2>&1
+exec "$proton/proton" run "$TEQUILA_DIR/tequila.exe" run "$(wpath "$GAME_EXE")" --execute --console series-s "$@" >"$LOG_FILE" 2>&1

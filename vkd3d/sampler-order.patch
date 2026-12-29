@@ -1,0 +1,210 @@
+diff --git a/libs/vkd3d/device.c b/libs/vkd3d/device.c
+index c9d580b2..e7f51780 100644
+--- a/libs/vkd3d/device.c
++++ b/libs/vkd3d/device.c
+@@ -10678,6 +10678,57 @@ static void d3d12_device_reserve_internal_sparse_queue(struct d3d12_device *devi
+     }
+ }
+ 
++/* The NVIDIA driver numbers samplers in the order it first sees them, and saved pipelines are only reused when
++ * the numbers match. This creates the game's fixed samplers first, always in the same order. */
++static void d3d12_device_create_known_samplers_in_order(struct d3d12_device *device)
++{
++    static const uint32_t known[][10] =
++    {
++        { 0x15, 0x3, 0x3, 0x3, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x1, 0x1, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x0, 0x3, 0x3, 0x3, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x14, 0x3, 0x3, 0x3, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x95, 0x4, 0x4, 0x3, 0x0, 0x1, 0x4, 0x2, 0x0, 0x41400000 },
++        { 0x15, 0x4, 0x4, 0x3, 0x0, 0x1, 0x1, 0x2, 0x0, 0x41400000 },
++        { 0x15, 0x4, 0x4, 0x4, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x0, 0x1, 0x1, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x95, 0x3, 0x3, 0x3, 0x0, 0x1, 0x4, 0x0, 0x0, 0x41400000 },
++        { 0x14, 0x1, 0x1, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x55, 0x1, 0x1, 0x1, 0x0, 0x4, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x0, 0x4, 0x4, 0x4, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x3, 0x1, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x14, 0x1, 0x1, 0x4, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x55, 0x4, 0x4, 0x4, 0x0, 0x4, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x14, 0x4, 0x4, 0x4, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x55, 0x3, 0x3, 0x3, 0x0, 0x4, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x55, 0x3, 0x3, 0x3, 0x0, 0x8, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x55, 0x1, 0x1, 0x1, 0xbfc00000, 0x2, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x4, 0x4, 0x4, 0x0, 0x1, 0x1, 0x2, 0x0, 0x41400000 },
++        { 0x15, 0x1, 0x1, 0x1, 0xbf000000, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x3, 0x4, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x4, 0x4, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x0, 0x4, 0x4, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x3, 0x3, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x15, 0x2, 0x2, 0x2, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++        { 0x0, 0x3, 0x3, 0x1, 0x0, 0x1, 0x1, 0x0, 0x0, 0x41400000 },
++    };
++    D3D12_STATIC_SAMPLER_DESC1 desc;
++    VkSampler vk_sampler;
++    unsigned int i;
++
++    if (device->device_info.vulkan_1_2_properties.driverID != VK_DRIVER_ID_NVIDIA_PROPRIETARY)
++        return;
++
++    for (i = 0; i < ARRAY_SIZE(known); i++)
++    {
++        memset(&desc, 0, sizeof(desc));
++        memcpy(&desc, known[i], sizeof(known[i]));
++        if (FAILED(vkd3d_sampler_state_create_static_sampler(&device->sampler_state, device, &desc, &vk_sampler)))
++            WARN("Could not create known sampler %u.\n", i);
++    }
++    INFO("Created %u known samplers in a fixed order.\n", i);
++}
++
+ static HRESULT d3d12_device_init(struct d3d12_device *device,
+         struct vkd3d_instance *instance, const struct vkd3d_device_create_info *create_info)
+ {
+@@ -10769,6 +10820,8 @@ static HRESULT d3d12_device_init(struct d3d12_device *device,
+     if (FAILED(hr = d3d12_device_create_sparse_init_timeline(device)))
+         goto out_cleanup_sampler_state;
+ 
++    d3d12_device_create_known_samplers_in_order(device);
++
+     if (FAILED(hr = vkd3d_meta_ops_init(&device->meta_ops, device)))
+         goto out_cleanup_sparse_timeline;
+ 
+diff --git a/libs/vkd3d/meson.build b/libs/vkd3d/meson.build
+index 2ed3fc31..853322a8 100644
+--- a/libs/vkd3d/meson.build
++++ b/libs/vkd3d/meson.build
+@@ -17,6 +17,7 @@ vkd3d_shaders =[
+   'shaders/cs_predicate_command.comp',
+   'shaders/cs_resolve_binary_queries.comp',
+   'shaders/cs_resolve_predicate.comp',
++  'shaders/cs_known_sampler.comp',
+   'shaders/cs_resolve_query.comp',
+ 
+   'shaders/cs_copy_buffer_to_emulated_d24.comp',
+diff --git a/libs/vkd3d/meta.c b/libs/vkd3d/meta.c
+index 1669645b..4336f213 100644
+--- a/libs/vkd3d/meta.c
++++ b/libs/vkd3d/meta.c
+@@ -231,6 +231,47 @@ static VkResult vkd3d_meta_create_compute_pipeline(struct d3d12_device *device,
+     return vr;
+ }
+ 
++/* Builds a tiny pipeline that uses one fixed sampler. The NVIDIA driver numbers such samplers when it first
++ * builds a pipeline with them. The pipeline is kept, so the number stays taken while the device lives. */
++void vkd3d_meta_number_sampler(struct d3d12_device *device, const D3D12_STATIC_SAMPLER_DESC1 *desc)
++{
++    const struct vkd3d_vk_device_procs *vk_procs = &device->vk_procs;
++    struct d3d12_root_signature_static_sampler_vk_desc vk_desc;
++    struct vkd3d_meta_heap_mapping_info mapping_info;
++    VkComputePipelineCreateInfo pipeline_info;
++    VkPipelineCreateFlags2CreateInfo flags2;
++    VkShaderModule module;
++    VkPipeline pipeline;
++    unsigned int i;
++    VkResult vr;
++
++    if (vkd3d_meta_create_shader_module(device, cs_known_sampler, sizeof(cs_known_sampler), &module) < 0)
++        return;
++
++    d3d12_setup_static_sampler_info(device, desc, &vk_desc);
++    vkd3d_meta_init_heap_mappings(device, &mapping_info);
++    for (i = 0; i < ARRAY_SIZE(mapping_info.mapping); i++)
++        mapping_info.mapping[i].sourceData.pushIndex.pEmbeddedSampler = i == 1 ? &vk_desc.desc : NULL;
++
++    memset(&flags2, 0, sizeof(flags2));
++    flags2.sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO;
++    flags2.flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
++
++    memset(&pipeline_info, 0, sizeof(pipeline_info));
++    pipeline_info.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
++    pipeline_info.basePipelineIndex = -1;
++    vkd3d_meta_make_shader_stage(&pipeline_info.stage, VK_SHADER_STAGE_COMPUTE_BIT, module, "main", NULL);
++    vk_prepend_struct(&pipeline_info.stage, &mapping_info.mapping_info);
++    vk_prepend_struct(&pipeline_info, &flags2);
++
++    if ((vr = VK_CALL(vkCreateComputePipelines(device->vk_device, VK_NULL_HANDLE, 1, &pipeline_info, NULL, &pipeline))) < 0)
++        ERR("Could not build the sampler pipeline, vr %d.\n", vr);
++    INFO("Sampler numbered: filter %#x, address %u %u %u, bias %f, aniso %u, compare %u, border %u, lod %f %f, flags %#x, vr %d.\n",
++            desc->Filter, desc->AddressU, desc->AddressV, desc->AddressW, desc->MipLODBias, desc->MaxAnisotropy,
++            desc->ComparisonFunc, desc->BorderColor, desc->MinLOD, desc->MaxLOD, desc->Flags, vr);
++    VK_CALL(vkDestroyShaderModule(device->vk_device, module, NULL));
++}
++
+ static VkResult vkd3d_meta_create_graphics_pipeline(struct vkd3d_meta_ops *meta_ops,
+         VkPipelineLayout layout, VkFormat color_format, VkFormat ds_format, VkImageAspectFlags vk_aspect_mask,
+         VkShaderModule vs_module, VkShaderModule fs_module, VkSampleCountFlagBits samples,
+diff --git a/libs/vkd3d/resource.c b/libs/vkd3d/resource.c
+index 65073d89..feb34d56 100644
+--- a/libs/vkd3d/resource.c
++++ b/libs/vkd3d/resource.c
+@@ -1840,6 +1840,9 @@ HRESULT vkd3d_sampler_state_create_static_sampler(struct vkd3d_sampler_state *st
+         return hr;
+     }
+ 
++    if (d3d12_device_use_descriptor_heap(device))
++        vkd3d_meta_number_sampler(device, desc);
++
+     entry.desc = *desc;
+     entry.vk_sampler = *vk_sampler;
+ 
+diff --git a/libs/vkd3d/shaders/cs_known_sampler.comp b/libs/vkd3d/shaders/cs_known_sampler.comp
+new file mode 100644
+index 00000000..b22f6c87
+--- /dev/null
++++ b/libs/vkd3d/shaders/cs_known_sampler.comp
+@@ -0,0 +1,11 @@
++#version 450
++
++// Reads a texture through one fixed sampler, so the driver gives that sampler its number.
++layout(local_size_x = 1) in;
++layout(set = 0, binding = 0) uniform texture2D tex;
++layout(set = 0, binding = 1) uniform sampler samp;
++layout(set = 0, binding = 2, std430) writeonly buffer result_t { vec4 result; };
++
++void main() {
++  result = textureLod(sampler2D(tex, samp), vec2(0.5), 0.0);
++}
+diff --git a/libs/vkd3d/state.c b/libs/vkd3d/state.c
+index 8a552e22..f243bc62 100644
+--- a/libs/vkd3d/state.c
++++ b/libs/vkd3d/state.c
+@@ -1548,6 +1548,14 @@ static HRESULT d3d12_root_signature_init_static_samplers(struct d3d12_root_signa
+         {
+             d3d12_setup_static_sampler_info(root_signature->device, s, &root_signature->heap.vk_static_samplers_desc[i]);
+ 
++            /* Gives a sampler that was not seen before its number now, before parallel pipeline builds start. */
++            if (root_signature->device->device_info.vulkan_1_2_properties.driverID == VK_DRIVER_ID_NVIDIA_PROPRIETARY)
++            {
++                VkSampler vk_sampler;
++                vkd3d_sampler_state_create_static_sampler(&root_signature->device->sampler_state,
++                        root_signature->device, s, &vk_sampler);
++            }
++
+             vk_mapping = &root_signature->heap.mappings[root_signature->heap.mappings_count++];
+             memset(vk_mapping, 0, sizeof(*vk_mapping));
+             vk_mapping->sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_AND_BINDING_MAPPING_EXT;
+diff --git a/libs/vkd3d/vkd3d_private.h b/libs/vkd3d/vkd3d_private.h
+index 058cad17..c8b205ab 100644
+--- a/libs/vkd3d/vkd3d_private.h
++++ b/libs/vkd3d/vkd3d_private.h
+@@ -1558,6 +1558,8 @@ void d3d12_setup_static_sampler_info(struct d3d12_device *device,
+         const D3D12_STATIC_SAMPLER_DESC1 *desc,
+         struct d3d12_root_signature_static_sampler_vk_desc *vk_desc);
+ 
++void vkd3d_meta_number_sampler(struct d3d12_device *device, const D3D12_STATIC_SAMPLER_DESC1 *desc);
++
+ #define D3D12_DESC_ALIGNMENT 32
+ struct d3d12_rtv_desc
+ {
+diff --git a/libs/vkd3d/vkd3d_shaders.h b/libs/vkd3d/vkd3d_shaders.h
+index 85b6fd77..0f17b361 100644
+--- a/libs/vkd3d/vkd3d_shaders.h
++++ b/libs/vkd3d/vkd3d_shaders.h
+@@ -44,6 +44,7 @@ enum vkd3d_meta_copy_mode
+ #include <cs_predicate_command.h>
+ #include <cs_resolve_binary_queries.h>
+ #include <cs_resolve_predicate.h>
++#include <cs_known_sampler.h>
+ #include <cs_resolve_query.h>
+ #include <cs_emit_nv_memory_decompression_regions.h>
+ #include <cs_emit_nv_memory_decompression_workgroups.h>

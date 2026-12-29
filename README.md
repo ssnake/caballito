@@ -12,7 +12,8 @@ A *caballito* ("little horse") is the small, narrow glass that tequila is drunk 
 | Slowest 5 seconds | 21.7 fps | **29.9 to 30.0 fps** (3 runs) |
 | Highest card memory use | 7.4 GB | **6.4 GB** |
 | Normal start | 10 to 13 minutes | **15 to 17 seconds** |
-| Cold start (empty shader cache) | not measured | 9 min 10 s, then 7 min 53 s for the second start |
+| First start (empty shader cache) | not measured | 9 to 28 minutes |
+| Second start | not measured | 8 minutes, or **13 seconds** with the [optional files](vkd3d/README.md) |
 
 "Before" is the same PC with DLSS at 58% and a few settings already on low. All numbers: [docs/results.md](docs/results.md).
 
@@ -21,11 +22,11 @@ A *caballito* ("little horse") is the small, narrow glass that tequila is drunk 
 
 ## What it does
 
-1. **Fixes the slow start.** Proton's helper programs can take the full shader cache file of the NVIDIA driver, and the game then gets an almost empty one. A small script prevents this ([how it works](docs/slow-start.md)).
+1. **Fixes the slow start.** Proton's helper programs can take the full shader cache file of the NVIDIA driver, and the game then gets an almost empty one. A small script prevents this. Two optional files also make the second start fast ([how it works](docs/slow-start.md)).
 2. **Sends data to the card another way.** One Tequila switch saves 2 to 3 fps in the heaviest scenes on the RTX 2070.
 3. **Uses less card memory and time.** It turns ray tracing off, uses a lighter DLSS model and lowers the settings that cost the most.
 
-It changes no game files and no Tequila program files.
+It changes no game files, no Tequila program files, and not your Steam version of Proton.
 
 ## What you need
 
@@ -45,15 +46,17 @@ cp config.example.env config.env      # then edit the paths
 ./start.sh                            # the first start prepares the shaders
 ```
 
-**The first two starts are slow.** The game prepares about 100,000 shader programs, and it does this twice ([why](docs/slow-start.md)). Let both finish.
+**The first start is slow, because the game prepares about 100,000 shader programs.** Let it finish. The second start is slow too, unless you add two optional files:
 
-| Start | Time until the menu, from a fresh clone |
-|---|---|
-| 1, cold start | 9 min 10 s |
-| 2 | 7 min 53 s |
-| 3 and later | 15 to 17 s |
+| Start on the RTX 2070 | Without the files | With the files |
+|---|---|---|
+| 1, cold start | 9 to 28 minutes | 18 minutes |
+| 2 | 8 minutes | **13 seconds** |
+| Later | 15 to 17 seconds, sometimes slow again | 13 to 17 seconds |
 
-On the test PC, Tequila had already converted the game's shaders in earlier runs. With a completely new Tequila folder the first start takes longer. Other first starts here took up to 28 minutes.
+On a completely new install, the first visit to the story can look wrong for a while, for example white and foggy, because some shaders are still missing. Restart the game after it. That one start took 101 seconds here, the next one 15 seconds, and the picture was right in both.
+
+To use the files, put `d3d12.dll` and `d3d12core.dll` into `vkd3d/dll/` before the first start. You can [download or build them](vkd3d/README.md). They are a changed version of vkd3d-proton, the part of Proton that translates DirectX 12. `start.sh` finds them by itself and puts them into its own copy of Proton.
 
 When you reach the main menu for the first time, close the game and add the game settings:
 
@@ -83,6 +86,7 @@ To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini
 | `presets/` | `.env` files hold Tequila's switches, `.ini` files hold game settings |
 | `scripts/even-cache.sh` | The fix for the slow start |
 | `scripts/apply-preset.py` | Puts a preset into Tequila's `settings.ini` |
+| `vkd3d/` | Optional: the patch, build script and folder for the two DLL files |
 | `benchmark/` | Repeatable speed test |
 | `docs/` | [Results](docs/results.md), [slow start](docs/slow-start.md), [problems and solutions](docs/troubleshooting.md) |
 
@@ -90,4 +94,4 @@ To make your own preset, copy `presets/steady-30.env` and `presets/steady-30.ini
 
 Results from other 8 GB cards are the most useful contribution. Open an issue with your card, driver, Proton version and the text of `results/<name>/summary.txt`.
 
-The scripts and measurements were made with the help of Claude Code. The licence is [MIT](LICENSE). This project is not connected to Rockstar Games, NVIDIA or the Tequila authors.
+The scripts and measurements were made with the help of Claude Code. The licence is [MIT](LICENSE), except for the patch and files in [vkd3d](vkd3d/README.md), which use the GPL 3. This project is not connected to Rockstar Games, NVIDIA or the Tequila authors.

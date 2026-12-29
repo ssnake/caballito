@@ -29,8 +29,12 @@ Several numbers mean several runs. The other rows are single runs, so difference
 | First start, empty driver cache | 9 to 28 minutes (fresh clone: 550 s) |
 | Second start from a fresh clone | 473 s |
 | Third and fourth start from a fresh clone | 17 and 15 s |
+| New install with the changed vkd3d-proton files: start 1, 2 | 1066 s, 13 s |
+| The same, the first two starts after the first visit to the story | 101 s, 15 s |
 | Later starts before the fix | often 10 to 13 minutes |
 | Later starts with `even-cache.sh`, normal Proton | 16, 15, 15 and 16 seconds |
+
+With the changed vkd3d-proton files, the steady-30 preset gives the same speed: 30.0 fps on average, and 29.8 and 30.0 fps in the slowest 5 seconds of two runs.
 
 ## What did not help
 

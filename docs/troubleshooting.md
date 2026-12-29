@@ -8,10 +8,11 @@ The kernel log (`journalctl -k`) shows `NVRM: Xid ... 109`. On the RTX 2070 this
 
 ## The start is still slow
 
-- The first two starts are always slow. Expect the same after a new driver, Proton or Tequila version.
+- The first two starts are always slow, or only the first one with the [optional files](../vkd3d/README.md). Expect the same after a new driver, Proton or Tequila version.
+- Without the optional files, a slow start can also come back later ([why](slow-start.md)).
 - Do not close the game while it prepares shaders.
 - Close other copies of the game. The cache files can be copied only while the game is closed.
-- Check that `CACHE_DIR/gl` has `.toc` files of the same size after a start.
+- Check that `CACHE_DIR/gl` (`gl-ordered` with the optional files) has `.toc` files of the same size after a start.
 
 ## "VRAM is full" at less than 8 GB
 
@@ -20,6 +21,10 @@ Tequila shows only its own memory. The driver keeps about 400 MB, the desktop us
 ## Shader errors, or nothing is drawn
 
 Check that Microsoft's `d3dcompiler_47.dll` is next to `tequila.exe`. Wine's own version rejects some shaders.
+
+## White or foggy scenes on the first visit to the story
+
+Some shaders are still missing at that moment. Restart the game. If the picture is still wrong after two starts, empty `vkd3d/dll/`, try again, and open an issue.
 
 ## Still under 30 fps
 

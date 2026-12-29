@@ -1,12 +1,12 @@
-# Why every start was slow
+# Why starts were slow
 
-There are two causes. The first one made every start slow, and `start.sh` fixes it. The second one makes only the second start slow, and it goes away by itself.
+**The sign:** Tequila prepares about 100,000 shader programs for many minutes, although it did the same work before.
 
-## 1. The wrong cache file
+There are two causes, and each has its own fix.
 
-**The sign:** Tequila prepares its shaders for many minutes at every start, although its own cache is complete.
+## 1. The game gets the wrong cache file
 
-**The cause:** the NVIDIA driver keeps compiled shaders in files with names like `92f74448a56b9fe8.bin` and `.toc`. Each program that uses the driver locks one of them for itself. Proton starts a few helpers next to the game (`explorer.exe` and Xalia, a controller helper), and they use the driver too. Which program gets which file changes from start to start.
+The NVIDIA driver keeps compiled shaders in files with names like `92f74448a56b9fe8.bin` and `.toc`. Each program that uses the driver locks one of them for itself. Proton starts a few helpers next to the game (`explorer.exe` and Xalia, a controller helper), and they use the driver too. Which program gets which file changes from start to start.
 
 Seen on the test PC with `/proc/locks`:
 
@@ -15,18 +15,28 @@ Seen on the test PC with `/proc/locks`:
 | 1 | the full one, 483 MB | ready in 19 s |
 | 2 | another one, 133 MB | more than 100,000 programs still waiting after 23 s |
 
-**The fix:** before each start, `scripts/even-cache.sh` copies the fullest file over the others. Then it does not matter which one the game gets. `start.sh` also turns Xalia off with `PROTON_USE_XALIA=0`.
+**The fix:** before each start, `scripts/even-cache.sh` copies the fullest file over the others. `start.sh` also turns Xalia off with `PROTON_USE_XALIA=0`. This always works, with any Proton.
 
-**The cost:** up to three copies of a file of about 0.5 GB.
+## 2. The driver numbers the samplers in another order
 
-## 2. The second start
+A sampler is a small setting for reading textures. This game uses 27 fixed ones. The driver gives each a number when the first shader that uses it is built, and the compiled shaders contain these numbers. Tequila builds many shaders at the same time, so another order at the next start gives other numbers. The saved shaders then do not match, and they are built again.
 
-The driver's saved shaders also depend on the order in which the game's root signatures (short descriptions of what a shader reads) are made. Tequila keeps a list of them and makes them in the same order at each start. During the first start the list is not complete yet: here it grew from 4017 to 4120 entries. The second start uses the complete list, so many saved shaders do not match, and they are prepared once more. After that the list stayed the same, and starts took 15 to 17 seconds.
+This makes the second start slow. It can also come back later: after several starts that only went to the menu, a complete cache did not match any more.
 
-This explanation comes from the logs and from a comment in Tequila's source (`pipeline/roots.rs`). It was seen on one fresh install.
+**The fix:** two changed vkd3d-proton files ([how to get them](../vkd3d/README.md)). They number the 27 samplers in a fixed order before the game builds anything.
+
+| Test, RTX 2070 | Normal vkd3d-proton | Changed files |
+|---|---|---|
+| New install, start 1 | 9 min 10 s (some shaders were already saved) | 17 min 46 s (nothing was saved) |
+| New install, start 2 | 7 min 53 s | **13 s** |
+| New install, first start after the first visit to the story | not tested | 101 s, then 15 s |
+| After many menu-only starts | slow | **16 s** |
+| Files dropped from memory, like after a reboot | slow, but tested together with the menu-only starts | **16 s** |
+
+Tequila has the same fix for Windows (`pipeline/samplers.rs`) and skips it on Wine. The table of 27 samplers comes from there.
 
 ## Notes
 
-**Other games:** the cause is not in Tequila, so other Proton games with a large driver cache may have the same problem. This is not tested.
-
-`LARP_WARM_MANIFEST=off` is in the preset because all fast starts were measured with it. It may not be needed.
+- `LARP_WARM_MANIFEST=off` is in the preset because the fast starts were measured with it. It may not be needed.
+- The first cause is not in Tequila, so other Proton games with a large driver cache may have it too. This is not tested.
+- An earlier version of this page said that a growing list in Tequila causes the slow second start. More tests showed that this was wrong.

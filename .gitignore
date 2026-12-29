@@ -1,4 +1,6 @@
 config.env
+/vkd3d/dll/
+/vkd3d/build/
 /results/
 *.log
 *.bak

@@ -4,7 +4,7 @@ Scripts, presets and measurements for running GTA VI with Tequila on NVIDIA card
 
 ## Rules
 
-- Never commit game files, saves, caches, NVIDIA or Microsoft files, or video of the game.
+- Never commit game files, saves, caches, NVIDIA or Microsoft files, or video of the game. The two vkd3d-proton DLL files go only into GitHub releases.
 - Never write to the game folder. Change Tequila's `settings.ini` only through `scripts/apply-preset.py`, which keeps a copy.
 - Never commit `config.env`, user names or home folder paths. Use `$HOME`.
 - Do not add help for getting the game.
@@ -16,12 +16,13 @@ Scripts, presets and measurements for running GTA VI with Tequila on NVIDIA card
 
 - `start.sh` reads `config.env`, then `presets/$PRESET.env`. The environment wins over both.
 - `presets/<name>.env` holds `LARP_*` switches, `presets/<name>.ini` holds game settings.
+- `vkd3d/` holds the patch and build script for two optional DLL files. With files in `vkd3d/dll/`, `scripts/pick-proton.sh` makes a changed copy of Proton. Everything must also work without them.
 - `benchmark/run.sh` measures the intro. Results go to `results/` and are summed up in `docs/results.md`.
 
 ## Check a change
 
 ```bash
-bash -n start.sh scripts/*.sh benchmark/*.sh
+bash -n start.sh scripts/*.sh benchmark/*.sh vkd3d/*.sh
 python3 -m py_compile scripts/*.py benchmark/*.py
 ./start.sh --check
 ```
