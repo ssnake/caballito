@@ -7,11 +7,10 @@ here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # Values that are already in the environment win over config.env, so a test can change one of them.
 before="$(export -p)"; set -a; . "$here/config.env"; set +a; eval "$before"
 
-# DLSS_MODEL is the easy name for Tequila's own switch. Without it the preset decides.
-if [ -n "${DLSS_MODEL:-}" ]; then
-  case "$DLSS_MODEL" in E|K|L|M) ;; *) echo "DLSS_MODEL must be E, K, L or M, not '$DLSS_MODEL'." >&2; exit 1 ;; esac
-  export LARP_DLSS_PRESET="${LARP_DLSS_PRESET:-$DLSS_MODEL}"
-fi
+# This is the only place that sets the DLSS model. An older config.env has no DLSS_MODEL, so E is used then.
+DLSS_MODEL="${DLSS_MODEL:-E}"
+case "$DLSS_MODEL" in E|K|L|M) ;; *) echo "DLSS_MODEL must be E, K, L or M, not '$DLSS_MODEL'." >&2; exit 1 ;; esac
+export LARP_DLSS_PRESET="${LARP_DLSS_PRESET:-$DLSS_MODEL}"
 
 : "${TEQUILA_DIR:?set it in config.env}" "${GAME_EXE:?set it in config.env}" "${PROTON_DIR:?set it in config.env}" "${STEAM_DIR:?set it in config.env}"
 DATA_DIR="${DATA_DIR:-$TEQUILA_DIR/data}"; CACHE_DIR="${CACHE_DIR:-$TEQUILA_DIR/cache}"; PREFIX_DIR="${PREFIX_DIR:-$TEQUILA_DIR/prefix}"
@@ -22,7 +21,7 @@ for f in "$TEQUILA_DIR/tequila.exe" "$GAME_EXE" "$PROTON_DIR/proton" "$TEQUILA_D
 done
 for d in "$STEAM_DIR" "${DLSS_DIR:-$TEQUILA_DIR/runtimes/dlss}"; do [ -d "$d" ] || { echo "Missing folder: $d" >&2; exit 1; }; done
 if pgrep -f '[t]equila\.exe run' >/dev/null; then echo "Tequila is already running." >&2; exit 1; fi
-[ "${1:-}" = --check ] && { echo "All files found. Preset: $PRESET. DLSS model: ${LARP_DLSS_PRESET:-from the preset}"; exit 0; }
+[ "${1:-}" = --check ] && { echo "All files found. Preset: $PRESET. DLSS model: $LARP_DLSS_PRESET"; exit 0; }
 
 wpath() { printf 'Z:%s' "${1//\//\\}"; }
 before="$(export -p)"; set -a; . "$here/presets/$PRESET.env"; set +a; eval "$before"
